@@ -1237,7 +1237,7 @@ footer {
     justify-content: center;
     gap: 0;
     overflow: hidden;
-    padding: 6px 8px 25px;
+    padding: 6px 8px 30px;
     transition: opacity var(--team-card-fade-duration) ease, visibility 0s var(--team-card-fade-duration);
     text-align: center;
 }
@@ -1318,15 +1318,22 @@ footer {
 
 .team-match-source {
     position: absolute;
-    bottom: 3px;
+    bottom: 6px;
     left: 50%;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
     color: var(--text-muted);
     font-size: 0.68rem;
     line-height: 1.2;
     transform: translateX(-50%);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.team-match-source:hover {
     text-decoration: underline;
     text-underline-offset: 2px;
-    white-space: nowrap;
 }
 
 .team-match-source:focus-visible {
