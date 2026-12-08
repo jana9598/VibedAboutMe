@@ -1,12 +1,13 @@
 # AGENTS.md — Project Rules
 
-Static personal website (university project). HTML5, CSS3, vanilla JS only. No frameworks, libraries, npm or build tools. English throughout. Must work by opening the pages directly.
+Static personal website (university project). HTML5, CSS3, vanilla JS only. No frameworks, npm or build tools. Approved third-party widgets may load their own vendor scripts/styles when explicitly requested. English throughout. Must work by opening the pages directly, with graceful degradation if a remote widget is unavailable.
 
 ## Stack & layout
 - Site root is `docs/`. Entry pages: `docs/index.html`, `docs/library.html`, `docs/game.html`.
 - Shared assets: `docs/css/style.css` and `docs/js/main.js`. There is no root `index.html`.
 - No build, test or lint commands. Verify by opening the three pages directly (file://) and checking 360 / 768 / 1280 px.
 - `PLAN.md` records intended changes and may lag behind the code; trust the code.
+- Third-party widgets are page-specific integrations; keep their markup/configuration isolated from unrelated pages and shared features.
 
 ## House rules
 1. Read existing code first and follow its patterns. Make small, targeted changes only.
@@ -18,16 +19,24 @@ Static personal website (university project). HTML5, CSS3, vanilla JS only. No f
 7. File names lowercase `kebab-case`; CSS/JS in separate files.
 8. Ask when unclear; report what changed, which files, what to test.
 
+## Third-party widgets
+- Add a widget only when explicitly requested or approved. Prefer the provider's official embed and use HTTPS URLs.
+- Vendor-hosted scripts, styles, and dependencies required by an approved widget are allowed; do not add them through npm or a build tool.
+- Keep project-authored JavaScript in external files. If the vendor requires inline setup or a global configuration object, allow only the minimal required snippet/configuration, document why it is needed, and keep it page-specific rather than adding it to shared `docs/js/main.js`.
+- Check what external services the embed contacts and what content it injects. Do not pass secrets or personal data to it.
+- Include a useful accessible fallback (such as a link to the provider/team page) for blocked scripts, network failures, or unavailable data. Ensure the rest of the page remains usable.
+- Check the widget at 360 / 768 / 1280 px and across all site themes; vendor CSS may not follow the site's design tokens.
+
 ## Never do
-- No frameworks, libraries, npm or build tools.
-- No inline CSS/JS (no `<style>`, no `onclick`).
+- No frameworks, npm or build tools. Vendor scripts/styles needed by an explicitly approved third-party widget are the exception.
+- No inline CSS/JS (no `<style>`, no `onclick`), except minimal vendor-required widget setup/configuration as described in `Third-party widgets`.
 - No loose hex colours, no `!important` (except the existing `.hidden` utility), no `transition: all`.
-- No `var`, no float/table layout, no global variables.
+- No `var`, no float/table layout, no global variables, except a minimal vendor-required widget configuration global as described in `Third-party widgets`.
 - No `console.log` in finished code.
 - No unrequested changes, invented content or extra features.
 
 ## Repo-specific gotchas
-- `docs/js/main.js` is shared by all pages inside one `DOMContentLoaded` handler; init functions return early when their elements are absent. Do not split it or add globals.
+- `docs/js/main.js` is shared by all pages inside one `DOMContentLoaded` handler; init functions return early when their elements are absent. Do not split it or add globals, except for the isolated, vendor-required widget configuration described above.
 - Navigation and theme-switcher markup is duplicated in all three pages; update all of them together.
 - Set `is-active` plus `aria-current="page"` on exactly the current page's nav link (past bug: `index.html` marked Library as current).
 - Theme switcher stores `data-theme` on `<html>`; valid values are `rainbow`, `night`, `garden`. Persist under localStorage key `jana-theme`; default to `rainbow` for missing/invalid values and ignore storage errors. Keep it in normal flow so it scrolls away.
