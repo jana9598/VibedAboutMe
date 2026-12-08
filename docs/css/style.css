@@ -1178,10 +1178,15 @@ footer {
     --team-colour: var(--team-hsv);
 }
 
+.team-card--match,
+.team-card--bears {
+    height: calc(4rem + var(--space-lg) + 1px);
+}
+
 .team-card--match {
     position: relative;
     display: block;
-    min-height: 10rem;
+    min-height: 0;
     padding: 0;
     perspective: 900px;
 }
@@ -1203,7 +1208,7 @@ footer {
     display: flex;
     align-items: center;
     gap: var(--space-md);
-    padding: var(--space-md);
+    padding: 8px;
     border-radius: inherit;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
@@ -1211,34 +1216,39 @@ footer {
 
 .team-card-front {
     z-index: 1;
-    padding-top: 2.8rem;
+    align-items: center;
+}
+
+.team-card--match .team-name,
+.team-card--match .team-league {
+    line-height: 1.35;
 }
 
 .team-card-back {
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 0;
     overflow: hidden;
     transform: rotateY(180deg);
-    padding-top: 2.6rem;
+    padding: 6px 8px 25px;
     background: var(--card-bg);
     text-align: center;
 }
 
 .team-match-toggle {
     position: absolute;
-    top: var(--space-sm);
-    right: var(--space-sm);
+    right: 5px;
+    bottom: 5px;
     z-index: 2;
     max-width: calc(100% - var(--space-md));
-    padding: 5px 10px;
+    padding: 3px 8px;
     border: 1px solid var(--team-colour);
-    border-radius: var(--radius-pill);
+    border-radius: calc(var(--radius-card) - 4px);
     background: var(--card-bg);
     color: var(--primary-color);
     font: inherit;
-    font-size: 0.75rem;
-    line-height: 1.3;
+    font-size: 0.68rem;
+    line-height: 1.2;
     cursor: pointer;
 }
 
@@ -1255,7 +1265,7 @@ footer {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: 0;
     width: 100%;
 }
 
@@ -1273,12 +1283,12 @@ footer {
 
 .team-match-score {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: baseline;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     color: var(--primary-color);
-    font-size: 0.88rem;
+    font-size: 0.78rem;
     font-weight: 600;
     line-height: 1.35;
 }
@@ -1289,6 +1299,9 @@ footer {
 }
 
 .team-match-source {
+    position: absolute;
+    bottom: 3px;
+    left: 3px;
     color: var(--text-muted);
     font-size: 0.68rem;
     line-height: 1.2;

@@ -48,10 +48,50 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initThemeSwitcher();
 
+  const initMatchCardFlip = (card) => {
+    const front = card.querySelector('.team-card-front');
+    const back = card.querySelector('.team-card-back');
+    const frontButton = front.querySelector('.team-match-toggle');
+    const backButton = back.querySelector('.team-match-toggle');
+
+    const setFlipped = (flipped) => {
+      card.classList.toggle('is-flipped', flipped);
+      front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
+      back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
+      front.inert = flipped;
+      back.inert = !flipped;
+      frontButton.setAttribute('aria-expanded', flipped ? 'true' : 'false');
+      backButton.setAttribute('aria-expanded', flipped ? 'true' : 'false');
+    };
+
+    frontButton.addEventListener('click', () => {
+      setFlipped(true);
+      backButton.focus();
+    });
+
+    backButton.addEventListener('click', () => {
+      setFlipped(false);
+      frontButton.focus();
+    });
+
+    setFlipped(false);
+  };
+
+  const setMatchCardStatus = (card, message) => {
+    const status = card.querySelector('.team-match-state');
+    status.textContent = message;
+    status.hidden = false;
+    card.querySelector('[data-match-date]').hidden = true;
+    card.querySelector('[data-match-score]').hidden = true;
+    card.querySelector('[data-matchday]').hidden = true;
+  };
+
   // Latest match cards: load the current-season results for the selected HSV teams.
   const initTeamMatchCards = async () => {
     const cards = document.querySelectorAll('.team-card--match[data-league-shortcut][data-team-id]');
     if (!cards.length) return;
+
+    cards.forEach(initMatchCardFlip);
 
     const fetchJson = async (url) => {
       const response = await fetch(url);
@@ -67,45 +107,8 @@ document.addEventListener('DOMContentLoaded', () => {
       year: 'numeric',
     });
 
-    const flipCard = (card, flipped) => {
-      const front = card.querySelector('.team-card-front');
-      const back = card.querySelector('.team-card-back');
-      const frontButton = front.querySelector('.team-match-toggle');
-      const backButton = back.querySelector('.team-match-toggle');
-
-      card.classList.toggle('is-flipped', flipped);
-      front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
-      back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
-      front.inert = flipped;
-      back.inert = !flipped;
-      frontButton.setAttribute('aria-expanded', flipped ? 'true' : 'false');
-      backButton.setAttribute('aria-expanded', flipped ? 'true' : 'false');
-    };
-
-    cards.forEach((card) => {
-      const front = card.querySelector('.team-card-front');
-      const back = card.querySelector('.team-card-back');
-      const frontButton = front.querySelector('.team-match-toggle');
-      const backButton = back.querySelector('.team-match-toggle');
-
-      frontButton.addEventListener('click', () => {
-        flipCard(card, true);
-        backButton.focus();
-      });
-
-      backButton.addEventListener('click', () => {
-        flipCard(card, false);
-        frontButton.focus();
-      });
-    });
-
     const setStatus = (card, message) => {
-      const status = card.querySelector('.team-match-state');
-      status.textContent = message;
-      status.hidden = false;
-      card.querySelector('[data-match-date]').hidden = true;
-      card.querySelector('[data-match-score]').hidden = true;
-      card.querySelector('[data-matchday]').hidden = true;
+      setMatchCardStatus(card, message);
     };
 
     const loadCardResult = async (card, league) => {
@@ -142,8 +145,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalMatchdays = groups.reduce((total, group) => Math.max(total, Number(group.groupOrderID) || 0), 0);
         const currentMatchday = match.group && Number(match.group.groupOrderID);
 
-        homeTeam.textContent = match.team1.teamName;
-        awayTeam.textContent = match.team2.teamName;
+        homeTeam.textContent = match.team1.shortName || match.team1.teamName;
+        awayTeam.textContent = match.team2.shortName || match.team2.teamName;
         homeScore.textContent = finalResult.pointsTeam1;
         awayScore.textContent = finalResult.pointsTeam2;
         date.textContent = dateFormatter.format(matchDate);
@@ -171,7 +174,76 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  // Latest Bears result: read the small, scheduled data file from the public repository.
+  const initBearsMatchCard = async () => {
+    const card = document.querySelector('.team-card--bears.team-card--match');
+    if (!card) return;
+
+    initMatchCardFlip(card);
+
+    try {
+      const remoteDataUrl = 'https://raw.githubusercontent.com/jana9598/VibedAboutMe/main/docs/data/bears-latest.json';
+      const localPreview = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const dataUrls = localPreview
+        ? ['data/bears-latest.json', remoteDataUrl]
+        : [remoteDataUrl, 'data/bears-latest.json'];
+      let match = null;
+
+      for (let index = 0; index < dataUrls.length; index += 1) {
+        try {
+          const response = await fetch(dataUrls[index]);
+          if (response.ok) {
+            match = await response.json();
+            break;
+          }
+        } catch (error) {
+          if (index === dataUrls.length - 1) throw error;
+        }
+      }
+
+      if (!match) throw new Error('Bears result request failed.');
+
+      const homeScore = Number(match.homeScore);
+      const awayScore = Number(match.awayScore);
+      if (!match.homeTeam || !match.awayTeam || !match.date || !Number.isFinite(homeScore) || !Number.isFinite(awayScore)) {
+        setMatchCardStatus(card, 'No completed Bears result is available yet.');
+        return;
+      }
+
+      const date = new Date(`${match.date}T00:00:00Z`);
+      const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+      const postseasonLabels = {
+        WC: 'Wild Card',
+        DIV: 'Divisional Round',
+        CON: 'Conference Championship',
+        SB: 'Super Bowl',
+      };
+
+      card.querySelector('[data-home-team]').textContent = match.homeTeam;
+      card.querySelector('[data-away-team]').textContent = match.awayTeam;
+      card.querySelector('[data-home-score]').textContent = homeScore;
+      card.querySelector('[data-away-score]').textContent = awayScore;
+      card.querySelector('[data-match-date]').textContent = dateFormatter.format(date);
+      card.querySelector('[data-matchday]').textContent = match.gameType === 'REG'
+        ? `Week ${match.week} / ${match.regularSeasonWeeks}`
+        : postseasonLabels[match.gameType] || 'NFL postseason';
+
+      card.querySelector('.team-match-state').hidden = true;
+      card.querySelector('[data-match-date]').hidden = false;
+      card.querySelector('[data-match-score]').hidden = false;
+      card.querySelector('[data-matchday]').hidden = false;
+    } catch (error) {
+      setMatchCardStatus(card, 'Bears results are unavailable right now.');
+    }
+  };
+
   initTeamMatchCards();
+  initBearsMatchCard();
 
   const tabList = document.querySelectorAll('[role="tab"]');
   const panels = document.querySelectorAll('[role="tabpanel"]');
