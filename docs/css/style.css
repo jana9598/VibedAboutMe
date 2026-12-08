@@ -1178,6 +1178,129 @@ footer {
     --team-colour: var(--team-hsv);
 }
 
+.team-card--match {
+    position: relative;
+    display: block;
+    min-height: 10rem;
+    padding: 0;
+    perspective: 900px;
+}
+
+.team-card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.55s ease;
+}
+
+.team-card--match.is-flipped .team-card-inner {
+    transform: rotateY(180deg);
+}
+
+.team-card-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    border-radius: inherit;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.team-card-front {
+    z-index: 1;
+    padding-top: 2.8rem;
+}
+
+.team-card-back {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+    transform: rotateY(180deg);
+    padding-top: 2.6rem;
+    background: var(--card-bg);
+    text-align: center;
+}
+
+.team-match-toggle {
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+    z-index: 2;
+    max-width: calc(100% - var(--space-md));
+    padding: 5px 10px;
+    border: 1px solid var(--team-colour);
+    border-radius: var(--radius-pill);
+    background: var(--card-bg);
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.team-match-toggle:hover {
+    background: var(--accent-soft);
+}
+
+.team-match-toggle:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+}
+
+.team-match-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+}
+
+.team-match-result [hidden] {
+    display: none;
+}
+
+.team-match-state,
+.team-match-date,
+.team-matchday {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+.team-match-score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    color: var(--primary-color);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.team-match-score strong {
+    color: var(--primary-color);
+    white-space: nowrap;
+}
+
+.team-match-source {
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    line-height: 1.2;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.team-match-source:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+}
+
 .team-card--bears {
     --team-colour: var(--team-bears);
 }

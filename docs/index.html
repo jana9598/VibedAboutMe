@@ -210,22 +210,60 @@
                 <div class="favourite-teams">
                     <h3>My 3 favourite teams</h3>
                     <ul class="team-list">
-                        <li class="team-card card team-card--hsv">
-                            <span class="team-logo">
-                                <img src="images/HSV.png" alt="">
-                            </span>
-                            <div class="team-info">
-                                <h4 class="team-name"><span aria-hidden="true">⚽</span> HSV Männer</h4>
-                                <p class="team-league">Bundesliga</p>
+                        <li class="team-card card team-card--hsv team-card--match" data-league-shortcut="bl1" data-team-id="100">
+                            <div class="team-card-inner">
+                                <div class="team-card-face team-card-front">
+                                    <span class="team-logo">
+                                        <img src="images/HSV.png" alt="">
+                                    </span>
+                                    <div class="team-info">
+                                        <h4 class="team-name"><span aria-hidden="true">⚽</span> HSV Männer</h4>
+                                        <p class="team-league">Bundesliga</p>
+                                    </div>
+                                    <button type="button" class="team-match-toggle" aria-controls="men-match-result" aria-expanded="false">Latest match results</button>
+                                </div>
+                                <div class="team-card-face team-card-back" aria-hidden="true" inert>
+                                    <div class="team-match-result" id="men-match-result" aria-live="polite" aria-atomic="true">
+                                        <p class="team-match-state" role="status">Loading latest result…</p>
+                                        <p class="team-match-date" data-match-date hidden></p>
+                                        <p class="team-match-score" data-match-score hidden>
+                                            <span data-home-team></span>
+                                            <strong><span data-home-score></span> : <span data-away-score></span></strong>
+                                            <span data-away-team></span>
+                                        </p>
+                                        <p class="team-matchday" data-matchday hidden></p>
+                                    </div>
+                                    <a class="team-match-source" href="https://www.openligadb.de/">Match data: OpenLigaDB</a>
+                                    <button type="button" class="team-match-toggle team-match-toggle--back" aria-controls="men-match-result" aria-expanded="false">Back to team</button>
+                                </div>
                             </div>
                         </li>
-                        <li class="team-card card team-card--hsv">
-                            <span class="team-logo">
-                                <img src="images/HSV.png" alt="">
-                            </span>
-                            <div class="team-info">
-                                <h4 class="team-name"><span aria-hidden="true">⚽</span> HSV Frauen</h4>
-                                <p class="team-league">Bundesliga</p>
+                        <li class="team-card card team-card--hsv team-card--match" data-league-shortcut="ffb1" data-team-id="6324">
+                            <div class="team-card-inner">
+                                <div class="team-card-face team-card-front">
+                                    <span class="team-logo">
+                                        <img src="images/HSV.png" alt="">
+                                    </span>
+                                    <div class="team-info">
+                                        <h4 class="team-name"><span aria-hidden="true">⚽</span> HSV Frauen</h4>
+                                        <p class="team-league">Bundesliga</p>
+                                    </div>
+                                    <button type="button" class="team-match-toggle" aria-controls="women-match-result" aria-expanded="false">Latest match results</button>
+                                </div>
+                                <div class="team-card-face team-card-back" aria-hidden="true" inert>
+                                    <div class="team-match-result" id="women-match-result" aria-live="polite" aria-atomic="true">
+                                        <p class="team-match-state" role="status">Loading latest result…</p>
+                                        <p class="team-match-date" data-match-date hidden></p>
+                                        <p class="team-match-score" data-match-score hidden>
+                                            <span data-home-team></span>
+                                            <strong><span data-home-score></span> : <span data-away-score></span></strong>
+                                            <span data-away-team></span>
+                                        </p>
+                                        <p class="team-matchday" data-matchday hidden></p>
+                                    </div>
+                                    <a class="team-match-source" href="https://www.openligadb.de/">Match data: OpenLigaDB</a>
+                                    <button type="button" class="team-match-toggle team-match-toggle--back" aria-controls="women-match-result" aria-expanded="false">Back to team</button>
+                                </div>
                             </div>
                         </li>
                         <li class="team-card card team-card--bears">

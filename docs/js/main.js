@@ -48,6 +48,131 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initThemeSwitcher();
 
+  // Latest match cards: load the current-season results for the selected HSV teams.
+  const initTeamMatchCards = async () => {
+    const cards = document.querySelectorAll('.team-card--match[data-league-shortcut][data-team-id]');
+    if (!cards.length) return;
+
+    const fetchJson = async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Match data request failed.');
+      return response.json();
+    };
+
+    const seasonDate = new Date();
+    const season = seasonDate.getMonth() >= 7 ? seasonDate.getFullYear() : seasonDate.getFullYear() - 1;
+    const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+
+    const flipCard = (card, flipped) => {
+      const front = card.querySelector('.team-card-front');
+      const back = card.querySelector('.team-card-back');
+      const frontButton = front.querySelector('.team-match-toggle');
+      const backButton = back.querySelector('.team-match-toggle');
+
+      card.classList.toggle('is-flipped', flipped);
+      front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
+      back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
+      front.inert = flipped;
+      back.inert = !flipped;
+      frontButton.setAttribute('aria-expanded', flipped ? 'true' : 'false');
+      backButton.setAttribute('aria-expanded', flipped ? 'true' : 'false');
+    };
+
+    cards.forEach((card) => {
+      const front = card.querySelector('.team-card-front');
+      const back = card.querySelector('.team-card-back');
+      const frontButton = front.querySelector('.team-match-toggle');
+      const backButton = back.querySelector('.team-match-toggle');
+
+      frontButton.addEventListener('click', () => {
+        flipCard(card, true);
+        backButton.focus();
+      });
+
+      backButton.addEventListener('click', () => {
+        flipCard(card, false);
+        frontButton.focus();
+      });
+    });
+
+    const setStatus = (card, message) => {
+      const status = card.querySelector('.team-match-state');
+      status.textContent = message;
+      status.hidden = false;
+      card.querySelector('[data-match-date]').hidden = true;
+      card.querySelector('[data-match-score]').hidden = true;
+      card.querySelector('[data-matchday]').hidden = true;
+    };
+
+    const loadCardResult = async (card, league) => {
+      if (!league) {
+        setStatus(card, 'League data is not available yet.');
+        return;
+      }
+
+      try {
+        const teamId = encodeURIComponent(card.dataset.teamId);
+        const [match, groups] = await Promise.all([
+          fetchJson(`https://api.openligadb.de/getlastmatchbyleagueteam/${league.leagueId}/${teamId}`),
+          fetchJson(`https://api.openligadb.de/getavailablegroups/${league.leagueShortcut}/${season}`).catch(() => []),
+        ]);
+
+        const resultTypes = ['After90Minutes', 'AfterExtraTime', 'AfterPenalties'];
+        const results = Array.isArray(match.matchResults) ? match.matchResults : [];
+        const finalResult = results
+          .filter((result) => resultTypes.includes(result.resultTypeKind))
+          .sort((first, second) => second.resultOrderID - first.resultOrderID)[0];
+
+        if (!match.team1 || !match.team2 || !finalResult) {
+          setStatus(card, 'No completed match result is available yet.');
+          return;
+        }
+
+        const homeTeam = card.querySelector('[data-home-team]');
+        const awayTeam = card.querySelector('[data-away-team]');
+        const homeScore = card.querySelector('[data-home-score]');
+        const awayScore = card.querySelector('[data-away-score]');
+        const date = card.querySelector('[data-match-date]');
+        const matchday = card.querySelector('[data-matchday]');
+        const matchDate = new Date(match.matchDateTime || match.matchDateTimeUTC);
+        const totalMatchdays = groups.reduce((total, group) => Math.max(total, Number(group.groupOrderID) || 0), 0);
+        const currentMatchday = match.group && Number(match.group.groupOrderID);
+
+        homeTeam.textContent = match.team1.teamName;
+        awayTeam.textContent = match.team2.teamName;
+        homeScore.textContent = finalResult.pointsTeam1;
+        awayScore.textContent = finalResult.pointsTeam2;
+        date.textContent = dateFormatter.format(matchDate);
+        matchday.textContent = currentMatchday
+          ? `Matchday ${currentMatchday} / ${totalMatchdays || '—'}`
+          : `Matchday unavailable / ${totalMatchdays || '—'}`;
+
+        card.querySelector('.team-match-state').hidden = true;
+        date.hidden = false;
+        card.querySelector('[data-match-score]').hidden = false;
+        matchday.hidden = false;
+      } catch (error) {
+        setStatus(card, 'Match results are unavailable right now.');
+      }
+    };
+
+    try {
+      const leagues = await fetchJson(`https://api.openligadb.de/getavailableleagues/${season}`);
+      await Promise.all(Array.from(cards, (card) => {
+        const league = leagues.find((item) => item.leagueShortcut === card.dataset.leagueShortcut);
+        return loadCardResult(card, league);
+      }));
+    } catch (error) {
+      cards.forEach((card) => setStatus(card, 'Match results are unavailable right now.'));
+    }
+  };
+
+  initTeamMatchCards();
+
   const tabList = document.querySelectorAll('[role="tab"]');
   const panels = document.querySelectorAll('[role="tabpanel"]');
 
