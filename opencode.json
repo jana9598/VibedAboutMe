@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "defaul-agent": "plan",
+  "permissions": [
+    { 
+    "action": "external_directory",
+    "resource": "*",
+    "effect": "ask" 
+},
+{ 
+    "action": "edit",
+    "resource": "index.html",
+    "effect": "ask" 
+}
+  ]
+}
