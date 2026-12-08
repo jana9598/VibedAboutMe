@@ -1,10 +1,10 @@
-\---
+---
 
 name: short-answer
 
 description: Use every time, the user requests a short answer
 
-\---
+---
 
 
 
@@ -16,19 +16,19 @@ Structure your response using these sections:
 
 
 
-\## 1 sentence answer
+## 1 sentence answer
 
 The answer to to the Questions in 1 short sentence
 
 
 
-\## Explanation
+## Explanation
 
 A short additional Explanation in keypoints.
 
 
 
-\## Further information
+## Further information
 
 Explain what else is relevant
 
