@@ -48,35 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initThemeSwitcher();
 
-  const initMatchCardFlip = (card) => {
-    const front = card.querySelector('.team-card-front');
-    const back = card.querySelector('.team-card-back');
-    const frontButton = front.querySelector('.team-match-toggle');
-    const backButton = back.querySelector('.team-match-toggle');
-
-    const setFlipped = (flipped) => {
-      card.classList.toggle('is-flipped', flipped);
-      front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
-      back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
-      front.inert = flipped;
-      back.inert = !flipped;
-      frontButton.setAttribute('aria-expanded', flipped ? 'true' : 'false');
-      backButton.setAttribute('aria-expanded', flipped ? 'true' : 'false');
-    };
-
-    frontButton.addEventListener('click', () => {
-      setFlipped(true);
-      backButton.focus();
-    });
-
-    backButton.addEventListener('click', () => {
-      setFlipped(false);
-      frontButton.focus();
-    });
-
-    setFlipped(false);
-  };
-
   const setMatchCardStatus = (card, message) => {
     const status = card.querySelector('.team-match-state');
     status.textContent = message;
@@ -86,12 +57,114 @@ document.addEventListener('DOMContentLoaded', () => {
     card.querySelector('[data-matchday]').hidden = true;
   };
 
+  // Reveal the three match faces together, keeping each card's team colour in the border.
+  const initTeamResultsToggle = () => {
+    const button = document.querySelector('.team-results-toggle');
+    const cards = Array.from(document.querySelectorAll('.team-card--match'));
+    if (!button || !cards.length) return;
+
+    let areResultsVisible = false;
+    let isTransitioning = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const setFaceAccessibility = (card, showResults) => {
+      const front = card.querySelector('.team-card-front');
+      const back = card.querySelector('.team-card-back');
+      front.setAttribute('aria-hidden', showResults ? 'true' : 'false');
+      back.setAttribute('aria-hidden', showResults ? 'false' : 'true');
+      front.inert = showResults;
+      back.inert = !showResults;
+    };
+
+    const waitForOpacityTransition = (face) => {
+      const hasTransition = getComputedStyle(face).transitionDuration
+        .split(',')
+        .some((duration) => Number.parseFloat(duration) > 0);
+      if (!hasTransition) return Promise.resolve();
+
+      return new Promise((resolve) => {
+        let timeoutId;
+        const finish = (event) => {
+          if (event && (event.target !== face || event.propertyName !== 'opacity')) return;
+          face.removeEventListener('transitionend', finish);
+          face.removeEventListener('transitioncancel', finish);
+          document.removeEventListener('visibilitychange', scheduleFallback);
+          window.removeEventListener('focus', scheduleFallback);
+          window.removeEventListener('blur', scheduleFallback);
+          if (timeoutId) window.clearTimeout(timeoutId);
+          resolve();
+        };
+        const scheduleFallback = () => {
+          if (timeoutId) window.clearTimeout(timeoutId);
+          timeoutId = null;
+          if (document.visibilityState === 'visible' && document.hasFocus()) {
+            timeoutId = window.setTimeout(() => finish(), 1000);
+          }
+        };
+
+        face.addEventListener('transitionend', finish);
+        face.addEventListener('transitioncancel', finish);
+        document.addEventListener('visibilitychange', scheduleFallback);
+        window.addEventListener('focus', scheduleFallback);
+        window.addEventListener('blur', scheduleFallback);
+        scheduleFallback();
+      });
+    };
+
+    const setButtonState = (showResults) => {
+      areResultsVisible = showResults;
+      button.textContent = showResults ? 'Show teams' : 'Show latest results';
+      button.setAttribute('aria-expanded', showResults ? 'true' : 'false');
+      button.removeAttribute('aria-disabled');
+      isTransitioning = false;
+    };
+
+    const showResultsImmediately = (showResults) => {
+      cards.forEach((card) => {
+        card.classList.toggle('is-results-visible', showResults);
+        setFaceAccessibility(card, showResults);
+      });
+    };
+
+    cards.forEach((card) => setFaceAccessibility(card, false));
+
+    button.addEventListener('click', async () => {
+      if (isTransitioning) return;
+
+      isTransitioning = true;
+      button.setAttribute('aria-disabled', 'true');
+      const showResults = !areResultsVisible;
+
+      if (reducedMotion.matches) {
+        showResultsImmediately(showResults);
+        setButtonState(showResults);
+        return;
+      }
+
+      if (showResults) {
+        const frontFades = cards.map((card) => waitForOpacityTransition(card.querySelector('.team-card-front')));
+        cards.forEach((card) => card.classList.add('is-results-visible'));
+        await Promise.all(frontFades);
+        cards.forEach((card) => setFaceAccessibility(card, true));
+
+        await Promise.all(cards.map((card) => waitForOpacityTransition(card.querySelector('.team-card-back'))));
+      } else {
+        const resultFades = cards.map((card) => waitForOpacityTransition(card.querySelector('.team-card-back')));
+        cards.forEach((card) => card.classList.remove('is-results-visible'));
+        await Promise.all(resultFades);
+        cards.forEach((card) => setFaceAccessibility(card, false));
+
+        await Promise.all(cards.map((card) => waitForOpacityTransition(card.querySelector('.team-card-front'))));
+      }
+
+      setButtonState(showResults);
+    });
+  };
+
   // Latest match cards: load the current-season results for the selected HSV teams.
   const initTeamMatchCards = async () => {
     const cards = document.querySelectorAll('.team-card--match[data-league-shortcut][data-team-id]');
     if (!cards.length) return;
-
-    cards.forEach(initMatchCardFlip);
 
     const fetchJson = async (url) => {
       const response = await fetch(url);
@@ -179,8 +252,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const card = document.querySelector('.team-card--bears.team-card--match');
     if (!card) return;
 
-    initMatchCardFlip(card);
-
     try {
       const remoteDataUrl = 'https://raw.githubusercontent.com/jana9598/VibedAboutMe/main/docs/data/bears-latest.json';
       const localPreview = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -242,6 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  initTeamResultsToggle();
   initTeamMatchCards();
   initBearsMatchCard();
 

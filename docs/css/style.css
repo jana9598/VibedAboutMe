@@ -1184,22 +1184,19 @@ footer {
 }
 
 .team-card--match {
+    --team-card-fade-duration: 0.2s;
     position: relative;
     display: block;
     min-height: 0;
+    overflow: hidden;
     padding: 0;
-    perspective: 900px;
 }
 
 .team-card-inner {
     position: absolute;
     inset: 0;
-    transform-style: preserve-3d;
-    transition: transform 0.55s ease;
-}
-
-.team-card--match.is-flipped .team-card-inner {
-    transform: rotateY(180deg);
+    overflow: hidden;
+    border-radius: calc(var(--radius-card) - 1px);
 }
 
 .team-card-face {
@@ -1210,13 +1207,23 @@ footer {
     gap: var(--space-md);
     padding: 8px;
     border-radius: inherit;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+    background: var(--card-bg);
+    opacity: 0;
+    visibility: hidden;
 }
 
 .team-card-front {
     z-index: 1;
     align-items: center;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--team-card-fade-duration) ease var(--team-card-fade-duration), visibility 0s;
+}
+
+.team-card--match.is-results-visible .team-card-front {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--team-card-fade-duration) ease, visibility 0s var(--team-card-fade-duration);
 }
 
 .team-card--match .team-name,
@@ -1225,40 +1232,51 @@ footer {
 }
 
 .team-card-back {
+    z-index: 2;
     flex-direction: column;
     justify-content: center;
     gap: 0;
     overflow: hidden;
-    transform: rotateY(180deg);
     padding: 6px 8px 25px;
-    background: var(--card-bg);
+    transition: opacity var(--team-card-fade-duration) ease, visibility 0s var(--team-card-fade-duration);
     text-align: center;
 }
 
-.team-match-toggle {
-    position: absolute;
-    right: 5px;
-    bottom: 5px;
-    z-index: 2;
-    max-width: calc(100% - var(--space-md));
-    padding: 3px 8px;
-    border: 1px solid var(--team-colour);
-    border-radius: calc(var(--radius-card) - 4px);
+.team-card--match.is-results-visible .team-card-back {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--team-card-fade-duration) ease var(--team-card-fade-duration), visibility 0s;
+}
+
+.team-results-toggle {
+    align-self: center;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-pill);
     background: var(--card-bg);
-    color: var(--primary-color);
+    color: var(--accent-strong);
     font: inherit;
-    font-size: 0.68rem;
-    line-height: 1.2;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-subtle);
     cursor: pointer;
+    transition: transform var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.team-match-toggle:hover {
+.team-results-toggle:hover {
+    transform: translateY(-2px);
     background: var(--accent-soft);
+    box-shadow: var(--shadow-hover);
 }
 
-.team-match-toggle:focus-visible {
+.team-results-toggle:focus-visible {
     outline: 2px solid var(--accent-strong);
     outline-offset: 2px;
+}
+
+.team-results-toggle[aria-disabled="true"] {
+    cursor: wait;
+    opacity: 0.75;
 }
 
 .team-match-result {
@@ -1301,12 +1319,14 @@ footer {
 .team-match-source {
     position: absolute;
     bottom: 3px;
-    left: 3px;
+    left: 50%;
     color: var(--text-muted);
     font-size: 0.68rem;
     line-height: 1.2;
+    transform: translateX(-50%);
     text-decoration: underline;
     text-underline-offset: 2px;
+    white-space: nowrap;
 }
 
 .team-match-source:focus-visible {
