@@ -1,11 +1,11 @@
 {
     "season": 2026,
     "gameType": "REG",
-    "week": 15,
+    "week": 16,
     "regularSeasonWeeks": 18,
-    "date": "2026-12-19",
-    "homeTeam": "Buffalo Bills",
-    "homeScore": 34,
-    "awayTeam": "Chicago Bears",
-    "awayScore": 28
+    "date": "2026-12-25",
+    "homeTeam": "Chicago Bears",
+    "homeScore": 21,
+    "awayTeam": "Green Bay Packers",
+    "awayScore": 19
 }
